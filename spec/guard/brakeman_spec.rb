@@ -66,6 +66,19 @@ RSpec.describe Guard::Brakeman do
     end
   end
 
+  describe '#tracker' do
+    let(:scanner) { double(:process => tracker) }
+
+    it 'initializes the brakeman logger before scanning' do
+      @guard.instance_variable_set(:@tracker, nil)
+      allow(::Brakeman).to receive(:logger).and_return(nil)
+      allow(::Brakeman::Logger).to receive(:get_logger).and_return(double)
+      allow(::Brakeman::Scanner).to receive(:new).and_return(scanner)
+      expect(::Brakeman).to receive(:logger=)
+      @guard.send(:tracker)
+    end
+  end
+
   describe '#run_all' do
     it 'runs all checks' do
       allow(@guard).to receive(:print_failed)
