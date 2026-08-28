@@ -71,6 +71,7 @@ RSpec.describe Guard::Brakeman do
 
     it 'initializes the brakeman logger before scanning' do
       @guard.instance_variable_set(:@tracker, nil)
+      stub_const('Brakeman::Logger', Class.new)
       allow(::Brakeman).to receive(:logger).and_return(nil)
       allow(::Brakeman::Logger).to receive(:get_logger).and_return(double)
       allow(::Brakeman::Scanner).to receive(:new).and_return(scanner)
