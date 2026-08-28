@@ -87,7 +87,16 @@ module Guard
     private
 
     def tracker
-      @tracker ||= ::Brakeman::Scanner.new(@scanner_opts).process
+      @tracker ||= begin
+        # Brakeman >= 8.0.4 expects Brakeman.logger to be set before scanning,
+        # which normally happens inside Brakeman.scan. Constructing the Scanner
+        # directly skips that, so initialise the logger here to avoid a
+        # NoMethodError on nil in Brakeman.process_step.
+        if ::Brakeman.respond_to?(:logger) && ::Brakeman.logger.nil?
+          ::Brakeman.logger = ::Brakeman::Logger.get_logger(@scanner_opts)
+        end
+        ::Brakeman::Scanner.new(@scanner_opts).process
+      end
     end
 
     def print_failed
